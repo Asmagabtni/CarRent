@@ -1,0 +1,32 @@
+@model List<DamageReport>
+@{
+    ViewData["Title"] = "Damages";
+}
+<h2 class="mb-3">Damage reports</h2>
+<div class="card"><div class="table-responsive">
+<table class="table mb-0">
+    <thead class="table-brand"><tr><th>Date</th><th>Car</th><th>Severity</th><th>Description</th><th>By</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var d in Model)
+    {
+        <tr>
+            <td>@d.ReportedAt.ToString("dd/MM/yyyy")</td>
+            <td>@d.Car.Name</td>
+            <td>@d.Severity</td>
+            <td>@d.Description</td>
+            <td>@d.ReportedBy</td>
+            <td>@if (d.Resolved) { <span class="badge status-success">Resolved</span> } else { <span class="badge status-danger">Open</span> }</td>
+            <td class="text-end text-nowrap">
+                @if (!d.Resolved)
+                {
+                    <a class="btn btn-sm btn-outline-warning" asp-controller="Maintenance" asp-action="Create" asp-route-carId="@d.CarId" asp-route-type="Repair">Send to mechanic</a>
+                    <form asp-action="ResolveDamage" asp-route-id="@d.Id" method="post" class="d-inline">
+                        <button class="btn btn-sm btn-success" type="submit">Resolve</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    @if (!Model.Any()) { <tr><td colspan="7" class="text-muted">No damage reported.</td></tr> }
+    </tbody>
+</table></div></div>

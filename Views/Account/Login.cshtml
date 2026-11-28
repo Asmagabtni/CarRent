@@ -1,0 +1,64 @@
+@model LoginVM
+@{
+    ViewData["Title"] = "Login";
+}
+<div class="row justify-content-center g-4">
+    <div class="col-lg-5 d-none d-lg-block">
+        <div class="auth-side p-5 h-100 d-flex flex-column justify-content-center">
+            <span class="brand-mark mb-3" style="width:56px;height:56px;font-size:1.8rem;border-radius:16px"><i class="bi bi-car-front-fill"></i></span>
+            <h3 class="display-6 fw-bold">Welcome back</h3>
+            <p class="lead mb-0">Sign in to manage your reservations, rentals and payments.</p>
+        </div>
+    </div>
+
+    <div class="col-lg-5 col-md-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <h3 class="mb-3">Login</h3>
+                <form asp-action="Login" method="post">
+                    <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" autocomplete="username" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label"></label>
+                        <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label"></label>
+                    </div>
+                    <button class="btn btn-primary w-100 btn-lg" type="submit">Login</button>
+                </form>
+                <p class="text-center mt-3 mb-0">No account? <a asp-action="Register">Register here</a></p>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header"><i class="bi bi-stars"></i> Demo accounts <small class="text-muted fw-normal">(click to fill the form)</small></div>
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col-6"><button type="button" class="btn demo-btn w-100" data-email="admin@carrent.com" data-pass="Admin@123"><i class="bi bi-shield-lock"></i> Admin</button></div>
+                    <div class="col-6"><button type="button" class="btn demo-btn w-100" data-email="employee@carrent.com" data-pass="Employee@123"><i class="bi bi-person-badge"></i> Employee</button></div>
+                    <div class="col-6"><button type="button" class="btn demo-btn w-100" data-email="fleet@carrent.com" data-pass="Fleet@123"><i class="bi bi-wrench-adjustable"></i> Fleet Manager</button></div>
+                    <div class="col-6"><button type="button" class="btn demo-btn w-100" data-email="customer@carrent.com" data-pass="Customer@123"><i class="bi bi-person"></i> Customer</button></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelectorAll('.demo-btn').forEach(function (b) {
+            b.addEventListener('click', function () {
+                document.getElementById('Email').value = b.dataset.email;
+                document.getElementById('Password').value = b.dataset.pass;
+            });
+        });
+    </script>
+}

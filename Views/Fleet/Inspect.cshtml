@@ -1,0 +1,28 @@
+@{
+    ViewData["Title"] = "Vehicle inspection";
+    var car = (Car)ViewBag.Car;
+    var rentalId = (int?)ViewBag.RentalId;
+}
+<h2 class="mb-3">@(rentalId.HasValue ? "Return inspection" : "Vehicle inspection") - @car.Name</h2>
+<div class="card" style="max-width:680px"><div class="card-body">
+    <p class="text-muted">Plate: @car.PlateNumber - Current status: <partial name="_Status" model="car.Status" /></p>
+    <form asp-action="Inspect" method="post">
+        <input type="hidden" name="carId" value="@car.Id" />
+        @if (rentalId.HasValue) { <input type="hidden" name="rentalId" value="@rentalId.Value" /> }
+        <div class="row">
+            <div class="col-md-6 mb-3"><label class="form-label">Mileage (km)</label><input name="mileage" type="number" min="0" value="@ViewBag.Mileage" class="form-control" required /></div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Fuel level</label>
+                <select name="fuel" class="form-select"><option>Full</option><option>3/4</option><option>1/2</option><option>1/4</option><option>Empty</option></select>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Result</label>
+            <select name="result" class="form-select" asp-items="Html.GetEnumSelectList<InspectionResult>()"></select>
+            <div class="form-text">Ready = Available again. Needs cleaning = Cleaning task. Needs repair = Maintenance task.</div>
+        </div>
+        <div class="mb-3"><label class="form-label">Notes</label><textarea name="notes" rows="3" class="form-control"></textarea></div>
+        <button class="btn btn-primary" type="submit">Save inspection</button>
+        <a class="btn btn-secondary" asp-action="Cars">Cancel</a>
+    </form>
+</div></div>

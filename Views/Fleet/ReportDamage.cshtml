@@ -1,0 +1,19 @@
+@{
+    ViewData["Title"] = "Report damage";
+    var car = (Car)ViewBag.Car;
+    var rentalId = (int?)ViewBag.RentalId;
+}
+<h2 class="mb-3">Report a damage - @car.Name</h2>
+<div class="card" style="max-width:640px"><div class="card-body">
+    <form asp-action="ReportDamage" method="post">
+        <input type="hidden" name="carId" value="@car.Id" />
+        @if (rentalId.HasValue) { <input type="hidden" name="rentalId" value="@rentalId.Value" /> }
+        <div class="mb-3">
+            <label class="form-label">Severity</label>
+            <select name="severity" class="form-select"><option>Minor</option><option>Moderate</option><option>Severe</option></select>
+        </div>
+        <div class="mb-3"><label class="form-label">Description</label><textarea name="description" rows="4" class="form-control" required></textarea></div>
+        <button class="btn btn-danger" type="submit">Report damage</button>
+        <a class="btn btn-secondary" asp-action="Cars">Cancel</a>
+    </form>
+</div></div>

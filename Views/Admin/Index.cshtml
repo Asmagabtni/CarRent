@@ -1,0 +1,51 @@
+@model AdminDashboardVM
+@{
+    ViewData["Title"] = "Admin dashboard";
+    int totalCars = Math.Max(1, Model.Cars);
+}
+<h2 class="mb-4">Administrator dashboard</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">@await Html.PartialAsync("_StatCard", new StatCardVM("Cars", Model.Cars.ToString(), "bi-car-front-fill", "blue"))</div>
+    <div class="col-6 col-lg-3">@await Html.PartialAsync("_StatCard", new StatCardVM("Customers", Model.Customers.ToString(), "bi-people-fill", "sky"))</div>
+    <div class="col-6 col-lg-3">@await Html.PartialAsync("_StatCard", new StatCardVM("Employees", Model.Employees.ToString(), "bi-person-badge-fill", "indigo"))</div>
+    <div class="col-6 col-lg-3">@await Html.PartialAsync("_StatCard", new StatCardVM("Pending reservations", Model.PendingReservations.ToString(), "bi-hourglass-split", "cyan"))</div>
+    <div class="col-6 col-lg-3">@await Html.PartialAsync("_StatCard", new StatCardVM("Active rentals", Model.ActiveRentals.ToString(), "bi-key-fill", "ocean"))</div>
+    <div class="col-6 col-lg-3">@await Html.PartialAsync("_StatCard", new StatCardVM("Revenue", Ui.Money(Model.Revenue), "bi-graph-up-arrow", "blue"))</div>
+    <div class="col-6 col-lg-3">@await Html.PartialAsync("_StatCard", new StatCardVM("Expenses", Ui.Money(Model.Expenses), "bi-receipt", "sky"))</div>
+    <div class="col-6 col-lg-3">@await Html.PartialAsync("_StatCard", new StatCardVM("Net result", Ui.Money(Model.Revenue - Model.Expenses), "bi-piggy-bank-fill", "navy"))</div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card"><div class="card-header">Fleet status</div><div class="card-body">
+            @foreach (var s in Model.CarsByStatus)
+            {
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between"><span>@Ui.Label(s.Key)</span><strong>@s.Value</strong></div>
+                    <div class="progress"><div class="progress-bar status-@Ui.Color(s.Key)" style="width:@(s.Value * 100 / totalCars)%"></div></div>
+                </div>
+            }
+        </div></div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card"><div class="card-header d-flex justify-content-between">Latest reservations <a asp-controller="Reservations" asp-action="Index">See all</a></div>
+        <div class="table-responsive">
+        <table class="table table-sm mb-0">
+            <thead><tr><th>#</th><th>Customer</th><th>Car</th><th>Dates</th><th>Status</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.Recent)
+            {
+                <tr>
+                    <td><a asp-controller="Reservations" asp-action="Details" asp-route-id="@r.Id">#@r.Id</a></td>
+                    <td>@r.Customer.User.FullName</td>
+                    <td>@r.Car.Name</td>
+                    <td>@Ui.Period(r.StartDate, r.EndDate)</td>
+                    <td><partial name="_Status" model="r.Status" /></td>
+                </tr>
+            }
+            @if (!Model.Recent.Any()) { <tr><td colspan="5" class="text-muted">No reservation yet.</td></tr> }
+            </tbody>
+        </table></div></div>
+    </div>
+</div>

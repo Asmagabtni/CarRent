@@ -1,0 +1,42 @@
+@model List<Car>
+@{
+    ViewData["Title"] = "Fleet cars";
+}
+<h2 class="mb-3">Fleet vehicles</h2>
+<form asp-action="Cars" method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <select name="status" class="form-select" asp-items="Html.GetEnumSelectList<CarStatus>()"><option value="">All statuses</option></select>
+    </div>
+    <div class="col-auto"><button class="btn btn-navy" type="submit">Filter</button></div>
+</form>
+<div class="card"><div class="table-responsive">
+<table class="table table-hover mb-0">
+    <thead class="table-brand"><tr><th>Car</th><th>Plate</th><th>Mileage</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var c in Model)
+    {
+        <tr>
+            <td>@c.Name <small class="text-muted">@c.Year</small></td>
+            <td>@c.PlateNumber</td>
+            <td>@c.Mileage km</td>
+            <td><partial name="_Status" model="c.Status" /></td>
+            <td class="text-end text-nowrap">
+                @if (c.Status != CarStatus.Rented)
+                {
+                    <a class="btn btn-sm btn-outline-navy" asp-action="Inspect" asp-route-carId="@c.Id">Inspect</a>
+                    <a class="btn btn-sm btn-outline-warning" asp-controller="Maintenance" asp-action="Create" asp-route-carId="@c.Id" asp-route-type="Repair">Mechanic</a>
+                    <a class="btn btn-sm btn-outline-info" asp-controller="Maintenance" asp-action="Create" asp-route-carId="@c.Id" asp-route-type="Cleaning">Car wash</a>
+                }
+                <a class="btn btn-sm btn-outline-danger" asp-action="ReportDamage" asp-route-carId="@c.Id">Report damage</a>
+                @if (c.Status == CarStatus.Cleaning || c.Status == CarStatus.Maintenance || c.Status == CarStatus.Unavailable)
+                {
+                    <form asp-action="MarkReady" method="post" class="d-inline">
+                        <input type="hidden" name="carId" value="@c.Id" />
+                        <button class="btn btn-sm btn-success" type="submit">Mark ready</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table></div></div>

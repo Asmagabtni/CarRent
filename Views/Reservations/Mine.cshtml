@@ -1,0 +1,27 @@
+@model List<Reservation>
+@{
+    ViewData["Title"] = "My reservations";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">My reservations</h2>
+    <a class="btn btn-primary" asp-controller="Cars" asp-action="Index">New reservation</a>
+</div>
+<div class="card"><div class="table-responsive">
+<table class="table table-hover mb-0">
+    <thead class="table-brand"><tr><th>#</th><th>Car</th><th>Dates</th><th>Pickup</th><th>Total</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        <tr>
+            <td>#@r.Id</td>
+            <td>@r.Car.Name</td>
+            <td>@Ui.Period(r.StartDate, r.EndDate)</td>
+            <td>@r.PickupMethod</td>
+            <td>@Ui.Money(r.TotalPrice)</td>
+            <td><partial name="_Status" model="r.Status" /></td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@r.Id">Details</a></td>
+        </tr>
+    }
+    @if (!Model.Any()) { <tr><td colspan="7" class="text-muted">You have no reservation yet.</td></tr> }
+    </tbody>
+</table></div></div>

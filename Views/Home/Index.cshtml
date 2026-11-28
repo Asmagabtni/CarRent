@@ -1,0 +1,64 @@
+@model List<Car>
+@{
+    ViewData["Title"] = "Home";
+    var today = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<div class="hero p-4 p-md-5 mb-5 text-center">
+    <h1 class="display-4 fw-bold">Rent the perfect car for your next trip</h1>
+    <p class="lead">Browse our fleet, check availability and book in a few clicks.</p>
+
+    <form asp-controller="Cars" asp-action="Index" method="get" class="row g-2 justify-content-center mt-4">
+        <div class="col-md-3"><input type="date" name="start" class="form-control form-control-lg" min="@today" required /></div>
+        <div class="col-md-3"><input type="date" name="end" class="form-control form-control-lg" min="@today" required /></div>
+        <div class="col-md-3 d-grid"><button class="btn btn-accent btn-lg" type="submit"><i class="bi bi-search"></i> Find a car</button></div>
+    </form>
+</div>
+
+<h3 class="mb-3">Featured cars</h3>
+<div class="row g-4 mb-5">
+    @foreach (var car in Model)
+    {
+        <div class="col-md-4">
+            <div class="card card-lift h-100">
+                <partial name="_CarImage" model="car" />
+                <div class="card-body">
+                    <h5 class="card-title mb-1">@car.Name <small class="text-muted fw-normal">@car.Year</small></h5>
+                    <div class="d-flex flex-wrap gap-1 mb-2">
+                        <span class="spec-chip"><i class="bi bi-tag"></i>@car.Category.Name</span>
+                        <span class="spec-chip"><i class="bi bi-gear"></i>@car.Transmission</span>
+                        <span class="spec-chip"><i class="bi bi-fuel-pump"></i>@car.Fuel</span>
+                    </div>
+                    <div class="fs-4 price">@Ui.Money(car.DailyPrice) <small class="text-muted fw-normal fs-6" style="-webkit-text-fill-color:initial">/ day</small></div>
+                </div>
+                <div class="card-footer border-0 pb-3">
+                    <a class="btn btn-outline-navy w-100" asp-controller="Cars" asp-action="Details" asp-route-id="@car.Id">View details</a>
+                </div>
+            </div>
+        </div>
+    }
+    @if (!Model.Any())
+    {
+        <div class="col-12"><div class="alert alert-info mb-0">No car available right now. Please come back soon.</div></div>
+    }
+</div>
+
+<h3 class="mb-3">How it works</h3>
+<div class="row g-4 text-center mb-5">
+    <div class="col-md-4"><div class="card h-100"><div class="card-body p-4"><div class="feature-icon"><i class="bi bi-calendar-check"></i></div><h5 class="mt-3">Easy reservation</h5><p class="text-muted mb-0">Choose your dates and book online in minutes.</p></div></div></div>
+    <div class="col-md-4"><div class="card h-100"><div class="card-body p-4"><div class="feature-icon"><i class="bi bi-truck"></i></div><h5 class="mt-3">Pickup or delivery</h5><p class="text-muted mb-0">Collect the car at the agency or get it delivered to you.</p></div></div></div>
+    <div class="col-md-4"><div class="card h-100"><div class="card-body p-4"><div class="feature-icon"><i class="bi bi-shield-check"></i></div><h5 class="mt-3">Well-maintained fleet</h5><p class="text-muted mb-0">Every car is inspected and cleaned before each rental.</p></div></div></div>
+</div>
+
+<div class="card">
+    <div class="card-body p-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div>
+            <h4 class="mb-1">Ready to hit the road?</h4>
+            <p class="text-muted mb-0">Create your free account and book your first car today.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-primary" asp-controller="Account" asp-action="Register"><i class="bi bi-person-plus"></i> Create an account</a>
+            <a class="btn btn-outline-navy" asp-controller="Cars" asp-action="Index">Browse cars</a>
+        </div>
+    </div>
+</div>

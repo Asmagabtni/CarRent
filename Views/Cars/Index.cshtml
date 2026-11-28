@@ -1,0 +1,67 @@
+@model List<Car>
+@{
+    ViewData["Title"] = "Our cars";
+    var startVal = ((DateTime?)ViewBag.Start)?.ToString("yyyy-MM-dd");
+    var endVal = ((DateTime?)ViewBag.End)?.ToString("yyyy-MM-dd");
+}
+
+<h2 class="mb-3">Our cars</h2>
+
+<form asp-action="Index" method="get" class="card card-body mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Brand / model</label>
+            <input name="search" value="@ViewBag.Search" class="form-control" placeholder="e.g. Renault" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">Category</label>
+            <select name="categoryId" class="form-select" asp-items="(SelectList)ViewBag.Categories"><option value="">All</option></select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">Max price / day</label>
+            <input name="maxPrice" type="number" step="1" min="0" value="@ViewBag.MaxPrice" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">From</label>
+            <input name="start" type="date" value="@startVal" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">To</label>
+            <input name="end" type="date" value="@endVal" class="form-control" />
+        </div>
+        <div class="col-md-1 d-grid"><button class="btn btn-primary" type="submit" title="Search"><i class="bi bi-search"></i></button></div>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info"><i class="bi bi-info-circle me-1"></i> No car matches your search.</div>
+}
+
+<div class="row g-4">
+    @foreach (var car in Model)
+    {
+        <div class="col-md-4 col-lg-3">
+            <div class="card card-lift h-100">
+                <partial name="_CarImage" model="car" />
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <h5 class="card-title mb-1">@car.Name</h5>
+                        <partial name="_Status" model="car.Status" />
+                    </div>
+                    <p class="text-muted small mb-2">@car.Year - @car.Category.Name</p>
+                    <div class="d-flex flex-wrap gap-1 mb-2">
+                        <span class="spec-chip"><i class="bi bi-gear"></i>@car.Transmission</span>
+                        <span class="spec-chip"><i class="bi bi-fuel-pump"></i>@car.Fuel</span>
+                        <span class="spec-chip"><i class="bi bi-people"></i>@car.Seats</span>
+                    </div>
+                    <div class="price fs-5">@Ui.Money(car.DailyPrice) <small class="text-muted fw-normal fs-6" style="-webkit-text-fill-color:initial">/ day</small></div>
+                </div>
+                <div class="card-footer border-0 pb-3 d-grid gap-2">
+                    <a class="btn btn-outline-navy btn-sm" asp-action="Details" asp-route-id="@car.Id" asp-route-start="@startVal" asp-route-end="@endVal">Details</a>
+                    <a class="btn btn-primary btn-sm" asp-controller="Reservations" asp-action="Create" asp-route-carId="@car.Id" asp-route-start="@startVal" asp-route-end="@endVal">Reserve</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

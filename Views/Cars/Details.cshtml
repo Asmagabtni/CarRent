@@ -1,0 +1,89 @@
+@model Car
+@{
+    ViewData["Title"] = Model.Name;
+    var booked = (List<Reservation>)ViewBag.Booked;
+    var availOk = (bool?)ViewBag.AvailOk;
+    var startVal = ((DateTime?)ViewBag.Start)?.ToString("yyyy-MM-dd");
+    var endVal = ((DateTime?)ViewBag.End)?.ToString("yyyy-MM-dd");
+    bool canBook = Model.Status != CarStatus.Maintenance && Model.Status != CarStatus.Unavailable;
+}
+
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-action="Index">Cars</a></li><li class="breadcrumb-item active">@Model.Name</li></ol></nav>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" class="car-img car-img-lg shadow" alt="@Model.Name" />
+        }
+        else
+        {
+            <div class="car-img car-img-lg car-placeholder shadow" style="font-size:7rem"><i class="bi bi-car-front-fill"></i></div>
+        }
+        <p class="mt-3 fs-5">@Model.Description</p>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <h3>@Model.Name</h3>
+                    <partial name="_Status" model="Model.Status" />
+                </div>
+                <h4 class="price">@Ui.Money(Model.DailyPrice) <small class="text-muted fs-6 fw-normal" style="-webkit-text-fill-color:initial">/ day</small></h4>
+                <table class="table table-sm mb-0">
+                    <tr><th>Category</th><td>@Model.Category.Name</td></tr>
+                    <tr><th>Year</th><td>@Model.Year</td></tr>
+                    <tr><th>Color</th><td>@Model.Color</td></tr>
+                    <tr><th>Seats</th><td>@Model.Seats</td></tr>
+                    <tr><th>Transmission</th><td>@Model.Transmission</td></tr>
+                    <tr><th>Fuel</th><td>@Model.Fuel</td></tr>
+                    <tr><th>Mileage</th><td>@Model.Mileage km</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5>Check availability</h5>
+                <form asp-action="Details" asp-route-id="@Model.Id" method="get" class="row g-2">
+                    <div class="col"><input type="date" name="start" value="@startVal" class="form-control" /></div>
+                    <div class="col"><input type="date" name="end" value="@endVal" class="form-control" /></div>
+                    <div class="col-auto"><button class="btn btn-navy" type="submit">Check</button></div>
+                </form>
+                @if (availOk.HasValue)
+                {
+                    <div class="alert @(availOk.Value ? "alert-success" : "alert-danger") mt-3 mb-0">@ViewBag.AvailMessage</div>
+                }
+            </div>
+        </div>
+
+        @if (canBook)
+        {
+            <div class="d-grid">
+                <a class="btn btn-primary btn-lg" asp-controller="Reservations" asp-action="Create" asp-route-carId="@Model.Id" asp-route-start="@startVal" asp-route-end="@endVal">
+                    <i class="bi bi-calendar-plus"></i> Reserve this car
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-warning mb-0"><i class="bi bi-exclamation-triangle me-1"></i> This car cannot be reserved right now (@Ui.Label(Model.Status)).</div>
+        }
+
+        @if (booked.Any())
+        {
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h6>Already booked periods</h6>
+                    <ul class="mb-0 small">
+                        @foreach (var b in booked)
+                        {
+                            <li>@Ui.Period(b.StartDate, b.EndDate)</li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        }
+    </div>
+</div>

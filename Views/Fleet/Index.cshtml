@@ -1,0 +1,62 @@
+@model FleetDashboardVM
+@{
+    ViewData["Title"] = "Fleet dashboard";
+    int total = Math.Max(1, Model.CarsByStatus.Values.Sum());
+}
+<h2 class="mb-4">Fleet manager dashboard</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">@await Html.PartialAsync("_StatCard", new StatCardVM("Open maintenance", Model.OpenMaintenance.ToString(), "bi-wrench-adjustable", "navy"))</div>
+    <div class="col-6 col-lg-3">@await Html.PartialAsync("_StatCard", new StatCardVM("Returns to inspect", Model.ReturnsToInspect.Count.ToString(), "bi-clipboard-check", "blue"))</div>
+    <div class="col-6 col-lg-3">@await Html.PartialAsync("_StatCard", new StatCardVM("Pending deliveries", Model.PendingDeliveries.ToString(), "bi-truck", "sky"))</div>
+    <div class="col-6 col-lg-3">@await Html.PartialAsync("_StatCard", new StatCardVM("Unresolved damages", Model.UnresolvedDamages.ToString(), "bi-exclamation-triangle", "indigo"))</div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card"><div class="card-header fw-bold">Fleet status</div><div class="card-body">
+            @foreach (var s in Model.CarsByStatus)
+            {
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between"><span>@Ui.Label(s.Key)</span><strong>@s.Value</strong></div>
+                    <div class="progress"><div class="progress-bar status-@Ui.Color(s.Key)" style="width:@(s.Value * 100 / total)%"></div></div>
+                </div>
+            }
+            <a class="btn btn-outline-navy btn-sm mt-2" asp-action="Cars">See all cars</a>
+        </div></div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card mb-4"><div class="card-header fw-bold">Returned cars waiting for inspection</div>
+        <table class="table mb-0">
+            <thead><tr><th>Car</th><th>Contract</th><th>Returned</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.ReturnsToInspect)
+            {
+                <tr>
+                    <td>@r.Reservation.Car.Name</td>
+                    <td>@r.ContractNumber</td>
+                    <td>@(r.ReturnDate.HasValue ? r.ReturnDate.Value.ToString("dd/MM/yyyy HH:mm") : "-")</td>
+                    <td class="text-end"><a class="btn btn-sm btn-warning" asp-action="Inspect" asp-route-carId="@r.Reservation.CarId" asp-route-rentalId="@r.Id">Inspect</a></td>
+                </tr>
+            }
+            @if (!Model.ReturnsToInspect.Any()) { <tr><td colspan="4" class="text-muted">Nothing to inspect.</td></tr> }
+            </tbody>
+        </table></div>
+
+        <div class="card"><div class="card-header fw-bold d-flex justify-content-between">Open maintenance <a asp-controller="Maintenance" asp-action="Index">See all</a></div>
+        <table class="table mb-0">
+            <thead><tr><th>Car</th><th>Type</th><th>Started</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var m in Model.OpenMaintenances)
+            {
+                <tr>
+                    <td>@m.Car.Name</td><td>@m.Type</td><td>@m.StartDate.ToString("dd/MM/yyyy")</td>
+                    <td><partial name="_Status" model="m.Status" /></td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-controller="Maintenance" asp-action="Details" asp-route-id="@m.Id">Open</a></td>
+                </tr>
+            }
+            @if (!Model.OpenMaintenances.Any()) { <tr><td colspan="5" class="text-muted">No open maintenance.</td></tr> }
+            </tbody>
+        </table></div>
+    </div>
+</div>

@@ -1,0 +1,18 @@
+@model Payment
+@{
+    ViewData["Title"] = "Payment #" + Model.Id;
+}
+<h2 class="mb-3">Payment #@Model.Id</h2>
+<div class="card" style="max-width:640px"><div class="card-body">
+    <table class="table mb-0">
+        <tr><th style="width:40%">Amount</th><td class="fw-bold text-success">@Ui.Money(Model.Amount)</td></tr>
+        <tr><th>Date</th><td>@Model.PaidAt.ToString("dd/MM/yyyy HH:mm")</td></tr>
+        <tr><th>Method</th><td>@Model.Method</td></tr>
+        <tr><th>Reference</th><td>@Model.Reference</td></tr>
+        <tr><th>Contract</th><td><a asp-controller="Rentals" asp-action="Details" asp-route-id="@Model.RentalId">@Model.Rental.ContractNumber</a></td></tr>
+        <tr><th>Customer</th><td>@Model.Rental.Reservation.Customer.User.FullName</td></tr>
+        <tr><th>Car</th><td>@Model.Rental.Reservation.Car.Name</td></tr>
+        <tr><th>Recorded by</th><td>@Model.RecordedBy</td></tr>
+    </table>
+</div></div>
+<a class="btn btn-secondary mt-3" href="javascript:history.back()">Back</a>

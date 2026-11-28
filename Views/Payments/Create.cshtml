@@ -1,0 +1,31 @@
+@model Rental
+@{
+    ViewData["Title"] = "Record payment";
+}
+<h2 class="mb-3">Record a payment</h2>
+<div class="card" style="max-width:640px"><div class="card-body">
+    <table class="table">
+        <tr><th style="width:40%">Contract</th><td>@Model.ContractNumber</td></tr>
+        <tr><th>Customer</th><td>@Model.Reservation.Customer.User.FullName</td></tr>
+        <tr><th>Car</th><td>@Model.Reservation.Car.Name</td></tr>
+        <tr><th>Total</th><td>@Ui.Money(Model.TotalAmount)</td></tr>
+        <tr><th>Already paid</th><td class="text-success">@Ui.Money(Model.Paid)</td></tr>
+        <tr><th>Remaining</th><td class="text-danger fw-bold">@Ui.Money(Model.Remaining)</td></tr>
+    </table>
+
+    @if (Model.Remaining <= 0)
+    {
+        <div class="alert alert-success mb-0">This contract is fully paid.</div>
+    }
+    else
+    {
+        <form asp-action="Create" method="post">
+            <input type="hidden" name="rentalId" value="@Model.Id" />
+            <div class="mb-3"><label class="form-label">Amount (TND)</label><input name="amount" type="number" step="0.01" min="0.01" max="@Model.Remaining" value="@Model.Remaining" class="form-control" required /></div>
+            <div class="mb-3"><label class="form-label">Method</label><select name="method" class="form-select" asp-items="Html.GetEnumSelectList<PaymentMethod>()"></select></div>
+            <div class="mb-3"><label class="form-label">Reference (optional)</label><input name="reference" class="form-control" /></div>
+            <button class="btn btn-primary" type="submit">Save payment</button>
+            <a class="btn btn-secondary" asp-controller="Rentals" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+        </form>
+    }
+</div></div>

@@ -1,0 +1,39 @@
+@model List<Inspection>
+@{
+    ViewData["Title"] = "Inspections";
+    var pending = (List<Rental>)ViewBag.Pending;
+}
+<h2 class="mb-3">Inspections</h2>
+
+<div class="card mb-4"><div class="card-header fw-bold">Returned cars to inspect</div>
+<table class="table mb-0">
+    <thead><tr><th>Car</th><th>Contract</th><th>Return mileage</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var r in pending)
+    {
+        <tr>
+            <td>@r.Reservation.Car.Name</td><td>@r.ContractNumber</td><td>@r.EndMileage km</td>
+            <td class="text-end"><a class="btn btn-sm btn-warning" asp-action="Inspect" asp-route-carId="@r.Reservation.CarId" asp-route-rentalId="@r.Id">Return inspection</a></td>
+        </tr>
+    }
+    @if (!pending.Any()) { <tr><td colspan="4" class="text-muted">No returned car waiting.</td></tr> }
+    </tbody>
+</table></div>
+
+<div class="card"><div class="card-header fw-bold">Inspection history</div>
+<div class="table-responsive">
+<table class="table mb-0">
+    <thead><tr><th>Date</th><th>Car</th><th>Mileage</th><th>Fuel</th><th>Result</th><th>Notes</th><th>By</th></tr></thead>
+    <tbody>
+    @foreach (var i in Model)
+    {
+        <tr>
+            <td>@i.InspectedAt.ToString("dd/MM/yyyy HH:mm")</td>
+            <td>@i.Car.Name</td><td>@i.Mileage km</td><td>@i.FuelLevel</td>
+            <td><partial name="_Status" model="i.Result" /></td>
+            <td>@i.Notes</td><td>@i.InspectedBy</td>
+        </tr>
+    }
+    @if (!Model.Any()) { <tr><td colspan="7" class="text-muted">No inspection yet.</td></tr> }
+    </tbody>
+</table></div></div>

@@ -1,0 +1,73 @@
+@model Reservation
+@{
+    ViewData["Title"] = "Reservation #" + Model.Id;
+    bool staff = User.IsInRole("Admin") || User.IsInRole("Employee");
+    bool open = Model.Status == ReservationStatus.Pending || Model.Status == ReservationStatus.Confirmed;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Reservation #@Model.Id</h2>
+    <partial name="_Status" model="Model.Status" />
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card"><div class="card-body">
+            <table class="table mb-0">
+                <tr><th style="width:35%">Car</th><td><a asp-controller="Cars" asp-action="Details" asp-route-id="@Model.CarId">@Model.Car.Name</a> (@Model.Car.PlateNumber)</td></tr>
+                <tr><th>Customer</th><td>
+                    @if (staff) { <a asp-controller="Customers" asp-action="Details" asp-route-id="@Model.CustomerId">@Model.Customer.User.FullName</a> }
+                    else { <span>@Model.Customer.User.FullName</span> }
+                </td></tr>
+                <tr><th>Period</th><td>@Model.StartDate.ToString("dd/MM/yyyy") to @Model.EndDate.ToString("dd/MM/yyyy") (@Model.Days days)</td></tr>
+                <tr><th>Pickup method</th><td>@Model.PickupMethod @if (Model.PickupMethod == PickupMethod.Delivery) { <span>- @Model.DeliveryAddress</span> }</td></tr>
+                <tr><th>Total price</th><td class="fw-bold">@Ui.Money(Model.TotalPrice)</td></tr>
+                <tr><th>Created</th><td>@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td></tr>
+                @if (!string.IsNullOrEmpty(Model.Notes)) { <tr><th>Notes</th><td>@Model.Notes</td></tr> }
+                @if (!string.IsNullOrEmpty(Model.RejectionReason)) { <tr><th>Rejection reason</th><td class="text-danger">@Model.RejectionReason</td></tr> }
+                @if (Model.Delivery != null) { <tr><th>Delivery status</th><td><partial name="_Status" model="Model.Delivery.Status" /></td></tr> }
+                @if (Model.Rental != null) { <tr><th>Rental contract</th><td><a asp-controller="Rentals" asp-action="Details" asp-route-id="@Model.Rental.Id">@Model.Rental.ContractNumber</a></td></tr> }
+            </table>
+        </div></div>
+    </div>
+
+    <div class="col-lg-5">
+        @if (staff && Model.Status == ReservationStatus.Pending)
+        {
+            <div class="card mb-3"><div class="card-body">
+                <h5>Process this reservation</h5>
+                <form asp-action="Confirm" asp-route-id="@Model.Id" method="post" class="mb-3">
+                    <button class="btn btn-success w-100" type="submit"><i class="bi bi-check-circle"></i> Confirm (availability is checked again)</button>
+                </form>
+                <form asp-action="Reject" asp-route-id="@Model.Id" method="post">
+                    <input name="reason" class="form-control mb-2" placeholder="Reason for rejection" />
+                    <button class="btn btn-outline-danger w-100" type="submit"><i class="bi bi-x-circle"></i> Reject</button>
+                </form>
+            </div></div>
+        }
+
+        @if (staff && Model.Status == ReservationStatus.Confirmed && Model.Rental == null)
+        {
+            <div class="card mb-3"><div class="card-body">
+                <h5>Next step</h5>
+                <a class="btn btn-primary w-100 mb-2" asp-controller="Rentals" asp-action="Create" asp-route-reservationId="@Model.Id"><i class="bi bi-file-earmark-text"></i> Create rental contract</a>
+                <form asp-action="Reject" asp-route-id="@Model.Id" method="post">
+                    <input name="reason" class="form-control mb-2" placeholder="Reason" />
+                    <button class="btn btn-outline-danger w-100" type="submit">Reject this reservation</button>
+                </form>
+            </div></div>
+        }
+
+        @if (open && Model.Rental == null)
+        {
+            <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" data-confirm="Cancel this reservation?">
+                <button class="btn btn-outline-secondary w-100" type="submit">Cancel reservation</button>
+            </form>
+            @if (!staff)
+            {
+                <p class="small text-muted mt-2">Cancellation is possible until 2 days before the start date.</p>
+            }
+        }
+
+        <a class="btn btn-link mt-2" href="javascript:history.back()">Back</a>
+    </div>
+</div>

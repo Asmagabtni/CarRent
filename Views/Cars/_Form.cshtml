@@ -1,0 +1,31 @@
+@model Car
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row">
+    <div class="col-md-4 mb-3"><label asp-for="Brand" class="form-label"></label><input asp-for="Brand" class="form-control" /><span asp-validation-for="Brand" class="text-danger"></span></div>
+    <div class="col-md-4 mb-3"><label asp-for="Model" class="form-label"></label><input asp-for="Model" class="form-control" /><span asp-validation-for="Model" class="text-danger"></span></div>
+    <div class="col-md-4 mb-3"><label asp-for="Year" class="form-label"></label><input asp-for="Year" class="form-control" /><span asp-validation-for="Year" class="text-danger"></span></div>
+
+    <div class="col-md-4 mb-3"><label asp-for="PlateNumber" class="form-label"></label><input asp-for="PlateNumber" class="form-control" /><span asp-validation-for="PlateNumber" class="text-danger"></span></div>
+    <div class="col-md-4 mb-3"><label asp-for="Color" class="form-label"></label><input asp-for="Color" class="form-control" /></div>
+    <div class="col-md-4 mb-3"><label asp-for="Seats" class="form-label"></label><input asp-for="Seats" class="form-control" /><span asp-validation-for="Seats" class="text-danger"></span></div>
+
+    <div class="col-md-4 mb-3">
+        <label asp-for="Transmission" class="form-label"></label>
+        <select asp-for="Transmission" class="form-select"><option>Manual</option><option>Automatic</option></select>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="Fuel" class="form-label"></label>
+        <select asp-for="Fuel" class="form-select"><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Electric</option></select>
+    </div>
+    <div class="col-md-4 mb-3"><label asp-for="Mileage" class="form-label"></label><input asp-for="Mileage" class="form-control" /><span asp-validation-for="Mileage" class="text-danger"></span></div>
+
+    <div class="col-md-4 mb-3"><label asp-for="DailyPrice" class="form-label"></label><input asp-for="DailyPrice" type="number" step="0.01" class="form-control" /><span asp-validation-for="DailyPrice" class="text-danger"></span></div>
+    <div class="col-md-4 mb-3"><label asp-for="CategoryId" class="form-label"></label><select asp-for="CategoryId" class="form-select" asp-items="(SelectList)ViewBag.Categories"></select></div>
+    <div class="col-md-4 mb-3"><label asp-for="Status" class="form-label"></label><select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<CarStatus>()"></select></div>
+
+    <div class="col-md-6 mb-3"><label class="form-label">Upload a photo (jpg, png, webp)</label><input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" class="form-control" /></div>
+    <div class="col-md-6 mb-3"><label asp-for="ImageUrl" class="form-label"></label><input asp-for="ImageUrl" class="form-control" placeholder="or paste an image address" /></div>
+
+    <div class="col-12 mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" rows="3" class="form-control"></textarea></div>
+</div>

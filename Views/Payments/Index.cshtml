@@ -1,0 +1,28 @@
+@model List<Payment>
+@{
+    ViewData["Title"] = "Payments";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Payments</h2>
+    <span class="badge status-success fs-6">Total: @Ui.Money(Model.Sum(p => p.Amount))</span>
+</div>
+<div class="card"><div class="table-responsive">
+<table class="table table-hover mb-0">
+    <thead class="table-brand"><tr><th>Date</th><th>Contract</th><th>Customer</th><th>Method</th><th>Reference</th><th>Recorded by</th><th>Amount</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var p in Model)
+    {
+        <tr>
+            <td>@p.PaidAt.ToString("dd/MM/yyyy HH:mm")</td>
+            <td><a asp-controller="Rentals" asp-action="Details" asp-route-id="@p.RentalId">@p.Rental.ContractNumber</a></td>
+            <td>@p.Rental.Reservation.Customer.User.FullName</td>
+            <td>@p.Method</td>
+            <td>@p.Reference</td>
+            <td>@p.RecordedBy</td>
+            <td class="fw-bold">@Ui.Money(p.Amount)</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@p.Id">Details</a></td>
+        </tr>
+    }
+    @if (!Model.Any()) { <tr><td colspan="8" class="text-muted">No payment recorded.</td></tr> }
+    </tbody>
+</table></div></div>

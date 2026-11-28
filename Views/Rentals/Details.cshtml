@@ -1,0 +1,78 @@
+@model Rental
+@{
+    ViewData["Title"] = "Contract " + Model.ContractNumber;
+    bool staff = User.IsInRole("Admin") || User.IsInRole("Employee");
+    var res = Model.Reservation;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Rental contract @Model.ContractNumber</h2>
+    <partial name="_Status" model="Model.Status" />
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card"><div class="card-body">
+            <table class="table mb-0">
+                <tr><th style="width:35%">Customer</th><td>@res.Customer.User.FullName<br /><small class="text-muted">License: @res.Customer.LicenseNumber</small></td></tr>
+                <tr><th>Car</th><td>@res.Car.Name (@res.Car.PlateNumber)</td></tr>
+                <tr><th>Period</th><td>@res.StartDate.ToString("dd/MM/yyyy") to @res.EndDate.ToString("dd/MM/yyyy") (@res.Days days)</td></tr>
+                <tr><th>Reservation</th><td><a asp-controller="Reservations" asp-action="Details" asp-route-id="@res.Id">#@res.Id</a></td></tr>
+                <tr><th>Agent</th><td>@(Model.Employee != null ? Model.Employee.User.FullName : "-")</td></tr>
+                <tr><th>Deposit</th><td>@Ui.Money(Model.Deposit)</td></tr>
+                <tr><th>Total</th><td class="fw-bold">@Ui.Money(Model.TotalAmount)</td></tr>
+                <tr><th>Paid</th><td class="text-success">@Ui.Money(Model.Paid)</td></tr>
+                <tr><th>Remaining</th><td class="text-danger">@Ui.Money(Model.Remaining)</td></tr>
+                <tr><th>Pickup</th><td>@(Model.PickupDate.HasValue ? Model.PickupDate.Value.ToString("dd/MM/yyyy HH:mm") : "-") (start mileage: @Model.StartMileage km)</td></tr>
+                <tr><th>Return</th><td>@(Model.ReturnDate.HasValue ? Model.ReturnDate.Value.ToString("dd/MM/yyyy HH:mm") : "-") @if (Model.EndMileage.HasValue) { <span>(end mileage: @Model.EndMileage km)</span> }</td></tr>
+            </table>
+        </div></div>
+        <button class="btn btn-outline-navy mt-3 no-print" onclick="window.print()"><i class="bi bi-printer"></i> Print contract</button>
+    </div>
+
+    <div class="col-lg-5 no-print">
+        @if (staff && Model.Status == RentalStatus.Created)
+        {
+            <div class="card mb-3"><div class="card-body">
+                <h5>Confirm car pickup</h5>
+                <form asp-action="ConfirmPickup" asp-route-id="@Model.Id" method="post">
+                    <label class="form-label">Current mileage (km)</label>
+                    <input name="startMileage" type="number" min="0" value="@res.Car.Mileage" class="form-control mb-2" />
+                    <button class="btn btn-success w-100" type="submit"><i class="bi bi-key"></i> Hand over the keys (car becomes Rented)</button>
+                </form>
+            </div></div>
+        }
+
+        @if (staff && Model.Status == RentalStatus.Active)
+        {
+            <div class="card mb-3"><div class="card-body">
+                <h5>Confirm car return</h5>
+                <form asp-action="ConfirmReturn" asp-route-id="@Model.Id" method="post">
+                    <label class="form-label">Mileage at return (km)</label>
+                    <input name="endMileage" type="number" min="@Model.StartMileage" value="@Model.StartMileage" class="form-control mb-2" />
+                    <button class="btn btn-warning w-100" type="submit"><i class="bi bi-box-arrow-in-left"></i> Confirm return</button>
+                </form>
+                <p class="small text-muted mt-2 mb-0">The Fleet Manager will inspect the car before it can be rented again.</p>
+            </div></div>
+        }
+
+        <div class="card">
+            <div class="card-header fw-bold d-flex justify-content-between align-items-center">
+                Payments
+                @if (staff && Model.Remaining > 0)
+                {
+                    <a class="btn btn-sm btn-primary" asp-controller="Payments" asp-action="Create" asp-route-rentalId="@Model.Id">Record payment</a>
+                }
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var p in Model.Payments.OrderByDescending(x => x.PaidAt))
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@p.PaidAt.ToString("dd/MM/yyyy") - @p.Method</span>
+                        <a asp-controller="Payments" asp-action="Details" asp-route-id="@p.Id">@Ui.Money(p.Amount)</a>
+                    </li>
+                }
+                @if (!Model.Payments.Any()) { <li class="list-group-item text-muted">No payment yet.</li> }
+            </ul>
+        </div>
+    </div>
+</div>

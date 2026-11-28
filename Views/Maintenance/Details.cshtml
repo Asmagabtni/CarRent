@@ -1,0 +1,58 @@
+@model Maintenance
+@{
+    ViewData["Title"] = "Maintenance #" + Model.Id;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Maintenance #@Model.Id - @Model.Car.Name</h2>
+    <partial name="_Status" model="Model.Status" />
+</div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card"><div class="card-body">
+            <table class="table mb-0">
+                <tr><th style="width:35%">Car</th><td>@Model.Car.Name (@Model.Car.PlateNumber)</td></tr>
+                <tr><th>Car status</th><td><partial name="_Status" model="Model.Car.Status" /></td></tr>
+                <tr><th>Type</th><td>@Model.Type</td></tr>
+                <tr><th>Description</th><td>@Model.Description</td></tr>
+                <tr><th>Garage</th><td>@Model.Garage</td></tr>
+                <tr><th>Started</th><td>@Model.StartDate.ToString("dd/MM/yyyy HH:mm")</td></tr>
+                <tr><th>Finished</th><td>@(Model.EndDate.HasValue ? Model.EndDate.Value.ToString("dd/MM/yyyy HH:mm") : "-")</td></tr>
+                <tr><th>Cost</th><td>@Ui.Money(Model.Cost)</td></tr>
+                <tr><th>Invoice</th><td>@Model.InvoiceNumber</td></tr>
+            </table>
+        </div></div>
+        <div class="card mt-3"><div class="card-header fw-bold d-flex justify-content-between align-items-center">
+            Expenses
+            <a class="btn btn-sm btn-outline-primary" asp-controller="Expenses" asp-action="Create" asp-route-carId="@Model.CarId" asp-route-maintenanceId="@Model.Id">Add expense</a>
+        </div>
+        <ul class="list-group list-group-flush">
+            @foreach (var e in Model.Expenses)
+            {
+                <li class="list-group-item d-flex justify-content-between"><span>@e.Date.ToString("dd/MM/yyyy") - @e.Description</span><strong>@Ui.Money(e.Amount)</strong></li>
+            }
+            @if (!Model.Expenses.Any()) { <li class="list-group-item text-muted">No expense recorded.</li> }
+        </ul></div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card"><div class="card-body">
+            <h5>Update this operation</h5>
+            <form asp-action="Update" asp-route-id="@Model.Id" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="Pending" selected="@(Model.Status == MaintenanceStatus.Pending)">Pending</option>
+                        <option value="InProgress" selected="@(Model.Status == MaintenanceStatus.InProgress)">In progress</option>
+                        <option value="Completed" selected="@(Model.Status == MaintenanceStatus.Completed)">Completed</option>
+                    </select>
+                </div>
+                <div class="mb-3"><label class="form-label">Garage</label><input name="garage" value="@Model.Garage" class="form-control" /></div>
+                <div class="mb-3"><label class="form-label">Cost (TND)</label><input name="cost" type="number" step="0.01" min="0" value="@Model.Cost" class="form-control" /></div>
+                <div class="mb-3"><label class="form-label">Invoice number</label><input name="invoiceNumber" value="@Model.InvoiceNumber" class="form-control" /></div>
+                <button class="btn btn-primary" type="submit">Save</button>
+                <a class="btn btn-secondary" asp-action="Index">Back</a>
+            </form>
+            <p class="small text-muted mt-3 mb-0">When completed with a cost, an expense is recorded automatically. Then use "Mark ready" in Fleet cars to make the car Available.</p>
+        </div></div>
+    </div>
+</div>

@@ -1,0 +1,9 @@
+@model Car
+@if (!string.IsNullOrEmpty(Model.ImageUrl))
+{
+    <img src="@Model.ImageUrl" class="car-img" alt="@Model.Name" loading="lazy" />
+}
+else
+{
+    <div class="car-img car-placeholder"><i class="bi bi-car-front-fill"></i></div>
+}

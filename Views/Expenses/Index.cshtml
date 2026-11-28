@@ -1,0 +1,34 @@
+@model List<Expense>
+@{
+    ViewData["Title"] = "Expenses";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Expenses</h2>
+    <div>
+        <span class="badge status-danger fs-6 me-2">Total: @Ui.Money((decimal)ViewBag.Total)</span>
+        <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg"></i> Add expense</a>
+    </div>
+</div>
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <select name="type" class="form-select" asp-items="Html.GetEnumSelectList<ExpenseType>()"><option value="">All types</option></select>
+    </div>
+    <div class="col-auto"><button class="btn btn-navy" type="submit">Filter</button></div>
+</form>
+<div class="card"><div class="table-responsive">
+<table class="table table-hover mb-0">
+    <thead class="table-brand"><tr><th>Date</th><th>Type</th><th>Car</th><th>Description</th><th>Amount</th></tr></thead>
+    <tbody>
+    @foreach (var e in Model)
+    {
+        <tr>
+            <td>@e.Date.ToString("dd/MM/yyyy")</td>
+            <td><span class="badge status-secondary">@e.Type</span></td>
+            <td>@(e.Car != null ? e.Car.Name : "-")</td>
+            <td>@e.Description</td>
+            <td class="fw-bold">@Ui.Money(e.Amount)</td>
+        </tr>
+    }
+    @if (!Model.Any()) { <tr><td colspan="5" class="text-muted">No expense recorded.</td></tr> }
+    </tbody>
+</table></div></div>

@@ -1,0 +1,24 @@
+@model List<Rental>
+@{
+    ViewData["Title"] = "My rentals";
+}
+<h2 class="mb-3">My rentals</h2>
+<div class="card"><div class="table-responsive">
+<table class="table table-hover mb-0">
+    <thead class="table-brand"><tr><th>Contract</th><th>Car</th><th>Period</th><th>Total</th><th>Paid</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        <tr>
+            <td>@r.ContractNumber</td>
+            <td>@r.Reservation.Car.Name</td>
+            <td>@Ui.Period(r.Reservation.StartDate, r.Reservation.EndDate)</td>
+            <td>@Ui.Money(r.TotalAmount)</td>
+            <td>@Ui.Money(r.Paid)</td>
+            <td><partial name="_Status" model="r.Status" /></td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@r.Id">Open</a></td>
+        </tr>
+    }
+    @if (!Model.Any()) { <tr><td colspan="7" class="text-muted">You have no rental yet.</td></tr> }
+    </tbody>
+</table></div></div>

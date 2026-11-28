@@ -1,0 +1,82 @@
+@model ReservationVM
+@{
+    ViewData["Title"] = "Make a reservation";
+    var car = (Car)ViewBag.Car;
+    bool staff = User.IsInRole("Admin") || User.IsInRole("Employee");
+    var today = DateTime.Today.ToString("yyyy-MM-dd");
+}
+<h2 class="mb-3">Make a reservation</h2>
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card">
+            <partial name="_CarImage" model="car" />
+            <div class="card-body">
+                <h4>@car.Name <small class="text-muted">@car.Year</small></h4>
+                <p class="text-muted mb-1">@car.Category.Name - @car.Transmission - @car.Fuel - @car.Seats seats</p>
+                <h5 class="text-primary">@Ui.Money(car.DailyPrice) / day</h5>
+                <a asp-controller="Cars" asp-action="Details" asp-route-id="@car.Id">See booked periods</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card"><div class="card-body">
+            <form asp-action="Create" method="post">
+                <input type="hidden" asp-for="CarId" />
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                @if (staff)
+                {
+                    <div class="mb-3">
+                        <label asp-for="CustomerId" class="form-label"></label>
+                        <select asp-for="CustomerId" class="form-select" asp-items="(SelectList)ViewBag.Customers"><option value="">-- Select a customer --</option></select>
+                        <span asp-validation-for="CustomerId" class="text-danger"></span>
+                    </div>
+                }
+
+                <div class="row">
+                    <div class="col-md-6 mb-3"><label asp-for="StartDate" class="form-label"></label><input asp-for="StartDate" min="@today" class="form-control" /><span asp-validation-for="StartDate" class="text-danger"></span></div>
+                    <div class="col-md-6 mb-3"><label asp-for="EndDate" class="form-label"></label><input asp-for="EndDate" min="@today" class="form-control" /><span asp-validation-for="EndDate" class="text-danger"></span></div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="PickupMethod" class="form-label"></label>
+                    <select asp-for="PickupMethod" class="form-select" asp-items="Html.GetEnumSelectList<PickupMethod>()"></select>
+                </div>
+                <div class="mb-3" id="addressBox" style="display:none">
+                    <label asp-for="DeliveryAddress" class="form-label"></label>
+                    <input asp-for="DeliveryAddress" class="form-control" placeholder="Where should we deliver the car?" />
+                </div>
+                <div class="mb-3"><label asp-for="Notes" class="form-label"></label><textarea asp-for="Notes" rows="2" class="form-control"></textarea></div>
+
+                <div class="alert alert-secondary d-flex justify-content-between" id="price" data-price="@car.DailyPrice">
+                    <span>Estimated total</span><strong id="total">-</strong>
+                </div>
+
+                <button class="btn btn-primary" type="submit">Confirm reservation request</button>
+                <a class="btn btn-secondary" asp-controller="Cars" asp-action="Index">Cancel</a>
+            </form>
+        </div></div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var price = parseFloat(document.getElementById('price').getAttribute('data-price'));
+            var s = document.getElementById('StartDate');
+            var e = document.getElementById('EndDate');
+            var m = document.getElementById('PickupMethod');
+            function update() {
+                var d = Math.round((new Date(e.value) - new Date(s.value)) / 86400000);
+                document.getElementById('total').textContent = d > 0 ? (d * price).toFixed(2) + ' TND (' + d + ' day' + (d > 1 ? 's' : '') + ')' : '-';
+                document.getElementById('addressBox').style.display = m.value === '1' ? 'block' : 'none';
+            }
+            s.addEventListener('change', update);
+            e.addEventListener('change', update);
+            m.addEventListener('change', update);
+            update();
+        })();
+    </script>
+}

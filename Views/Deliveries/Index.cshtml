@@ -1,0 +1,75 @@
+@model List<Delivery>
+@{
+    ViewData["Title"] = "Deliveries";
+}
+<h2 class="mb-3">Delivery requests</h2>
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <select name="status" class="form-select" asp-items="Html.GetEnumSelectList<DeliveryStatus>()"><option value="">All statuses</option></select>
+    </div>
+    <div class="col-auto"><button class="btn btn-navy" type="submit">Filter</button></div>
+</form>
+
+<div class="card"><div class="table-responsive">
+<table class="table align-middle mb-0">
+    <thead class="table-brand"><tr><th>Reservation</th><th>Car</th><th>Customer</th><th>Address</th><th>Dates</th><th>Status</th><th style="min-width:340px">Action</th></tr></thead>
+    <tbody>
+    @foreach (var d in Model)
+    {
+        <tr>
+            <td><a asp-controller="Reservations" asp-action="Details" asp-route-id="@d.ReservationId">#@d.ReservationId</a><br /><partial name="_Status" model="d.Reservation.Status" /></td>
+            <td>@d.Reservation.Car.Name<br /><partial name="_Status" model="d.Reservation.Car.Status" /></td>
+            <td>@d.Reservation.Customer.User.FullName<br /><small class="text-muted">@d.Reservation.Customer.User.PhoneNumber</small></td>
+            <td>@d.Address</td>
+            <td>@d.Reservation.StartDate.ToString("dd/MM/yyyy")<br />@d.Reservation.EndDate.ToString("dd/MM/yyyy")</td>
+            <td>
+                <partial name="_Status" model="d.Status" />
+                @if (!string.IsNullOrEmpty(d.AssignedDriver)) { <div class="small mt-1">Driver: @d.AssignedDriver</div> }
+                @if (d.ScheduledAt.HasValue) { <div class="small">@d.ScheduledAt.Value.ToString("dd/MM/yyyy HH:mm")</div> }
+            </td>
+            <td>
+                @if (d.Status == DeliveryStatus.Requested)
+                {
+                    <form asp-action="Assign" asp-route-id="@d.Id" method="post" class="d-flex gap-1">
+                        <input name="driver" class="form-control form-control-sm" placeholder="Driver name" required />
+                        <input name="scheduledAt" type="datetime-local" class="form-control form-control-sm" />
+                        <button class="btn btn-sm btn-primary" type="submit">Assign</button>
+                    </form>
+                }
+                else if (d.Status == DeliveryStatus.Assigned)
+                {
+                    <form asp-action="Prepare" asp-route-id="@d.Id" method="post">
+                        <button class="btn btn-sm btn-info" type="submit">Prepare vehicle</button>
+                    </form>
+                }
+                else if (d.Status == DeliveryStatus.Prepared)
+                {
+                    <form asp-action="Confirm" asp-route-id="@d.Id" method="post" class="d-flex gap-1">
+                        <input name="cost" type="number" step="0.01" min="0" value="0" class="form-control form-control-sm" title="Delivery cost (TND)" />
+                        <button class="btn btn-sm btn-success" type="submit">Confirm delivery</button>
+                    </form>
+                }
+                else if (d.Status == DeliveryStatus.Delivered)
+                {
+                    if (d.Reservation.Status == ReservationStatus.Completed)
+                    {
+                        <form asp-action="Collect" asp-route-id="@d.Id" method="post" class="d-flex gap-1">
+                            <input name="cost" type="number" step="0.01" min="0" value="0" class="form-control form-control-sm" title="Collection cost (TND)" />
+                            <button class="btn btn-sm btn-warning" type="submit">Collect vehicle</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="text-muted small">Rental in progress</span>
+                    }
+                }
+                else
+                {
+                    <span class="text-muted small">Done @(d.CollectedAt.HasValue ? d.CollectedAt.Value.ToString("dd/MM/yyyy") : "")</span>
+                }
+            </td>
+        </tr>
+    }
+    @if (!Model.Any()) { <tr><td colspan="7" class="text-muted">No delivery request.</td></tr> }
+    </tbody>
+</table></div></div>

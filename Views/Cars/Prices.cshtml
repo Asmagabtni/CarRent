@@ -1,0 +1,26 @@
+@model List<Car>
+@{
+    ViewData["Title"] = "Manage prices";
+}
+<h2 class="mb-3">Manage prices</h2>
+<div class="card"><div class="table-responsive">
+<table class="table align-middle mb-0">
+    <thead class="table-brand"><tr><th>Category</th><th>Car</th><th>Current price</th><th style="width:320px">New daily price (TND)</th></tr></thead>
+    <tbody>
+    @foreach (var c in Model)
+    {
+        <tr>
+            <td>@c.Category.Name</td>
+            <td>@c.Name <small class="text-muted">@c.PlateNumber</small></td>
+            <td>@Ui.Money(c.DailyPrice)</td>
+            <td>
+                <form asp-action="UpdatePrice" method="post" class="d-flex gap-2">
+                    <input type="hidden" name="id" value="@c.Id" />
+                    <input name="price" type="number" step="0.01" min="1" value="@c.DailyPrice" class="form-control form-control-sm" />
+                    <button class="btn btn-sm btn-primary" type="submit">Update</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table></div></div>

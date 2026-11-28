@@ -1,0 +1,23 @@
+@model Reservation
+@{
+    ViewData["Title"] = "Create rental contract";
+}
+<h2 class="mb-3">Create a rental contract</h2>
+<div class="card" style="max-width:720px"><div class="card-body">
+    <table class="table">
+        <tr><th style="width:35%">Reservation</th><td>#@Model.Id</td></tr>
+        <tr><th>Customer</th><td>@Model.Customer.User.FullName (@Model.Customer.LicenseNumber)</td></tr>
+        <tr><th>Car</th><td>@Model.Car.Name - @Model.Car.PlateNumber</td></tr>
+        <tr><th>Period</th><td>@Model.StartDate.ToString("dd/MM/yyyy") to @Model.EndDate.ToString("dd/MM/yyyy") (@Model.Days days)</td></tr>
+        <tr><th>Total</th><td class="fw-bold">@Ui.Money(Model.TotalPrice)</td></tr>
+    </table>
+    <form asp-action="Create" method="post">
+        <input type="hidden" name="reservationId" value="@Model.Id" />
+        <div class="mb-3">
+            <label class="form-label">Security deposit (TND)</label>
+            <input name="deposit" type="number" step="0.01" min="0" value="0" class="form-control" />
+        </div>
+        <button class="btn btn-primary" type="submit">Create contract</button>
+        <a class="btn btn-secondary" asp-controller="Reservations" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+    </form>
+</div></div>

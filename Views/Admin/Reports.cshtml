@@ -1,0 +1,75 @@
+@model ReportVM
+@{
+    ViewData["Title"] = "Reports";
+    decimal max = Model.Months.Any() ? Math.Max(1m, Model.Months.Max(m => Math.Max(m.Revenue, m.Expenses))) : 1m;
+}
+<h2 class="mb-4">Reports and statistics</h2>
+
+<div class="card mb-4"><div class="card-header">Revenue vs expenses (last 6 months)</div>
+<div class="card-body"><div class="chart-box"><canvas id="monthChart"></canvas></div></div>
+<div class="table-responsive">
+<table class="table mb-0 align-middle">
+    <thead><tr><th>Month</th><th>Revenue</th><th style="width:30%"></th><th>Expenses</th><th style="width:25%"></th></tr></thead>
+    <tbody>
+    @foreach (var m in Model.Months)
+    {
+        <tr>
+            <td>@m.Month</td>
+            <td class="fw-bold">@Ui.Money(m.Revenue)</td>
+            <td><div class="progress"><div class="progress-bar status-primary" style="width:@((int)(m.Revenue * 100 / max))%"></div></div></td>
+            <td class="fw-bold">@Ui.Money(m.Expenses)</td>
+            <td><div class="progress"><div class="progress-bar status-info" style="width:@((int)(m.Expenses * 100 / max))%"></div></div></td>
+        </tr>
+    }
+    </tbody>
+</table></div></div>
+
+<div class="card"><div class="card-header">Most rented cars</div>
+<div class="table-responsive">
+<table class="table mb-0">
+    <thead><tr><th>Car</th><th>Reservations</th><th>Revenue (booked)</th></tr></thead>
+    <tbody>
+    @foreach (var t in Model.TopCars)
+    {
+        <tr><td>@t.Name</td><td>@t.Reservations</td><td>@Ui.Money(t.Revenue)</td></tr>
+    }
+    @if (!Model.TopCars.Any()) { <tr><td colspan="3" class="text-muted">No data yet.</td></tr> }
+    </tbody>
+</table></div></div>
+<button class="btn btn-outline-navy mt-3 no-print" onclick="window.print()"><i class="bi bi-printer"></i> Print report</button>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            var canvas = document.getElementById('monthChart');
+            var ctx = canvas.getContext('2d');
+
+            // Dégradés de bleu pour les barres
+            var blue = ctx.createLinearGradient(0, 0, 0, 320);
+            blue.addColorStop(0, '#3b82f6'); blue.addColorStop(1, '#0b1f4d');
+            var sky = ctx.createLinearGradient(0, 0, 0, 320);
+            sky.addColorStop(0, '#22d3ee'); sky.addColorStop(1, '#0ea5e9');
+
+            Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+            Chart.defaults.color = '#4f6fa8';
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: @Json.Serialize(Model.Months.Select(m => m.Month)),
+                    datasets: [
+                        { label: 'Revenue (TND)',  data: @Json.Serialize(Model.Months.Select(m => m.Revenue)),  backgroundColor: blue, borderRadius: 8 },
+                        { label: 'Expenses (TND)', data: @Json.Serialize(Model.Months.Select(m => m.Expenses)), backgroundColor: sky,  borderRadius: 8 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: { y: { beginAtZero: true, grid: { color: '#dbe7fd' } }, x: { grid: { display: false } } }
+                }
+            });
+        })();
+    </script>
+}

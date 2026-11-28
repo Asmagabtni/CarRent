@@ -1,0 +1,23 @@
+@model List<Maintenance>
+@{
+    ViewData["Title"] = "Maintenance invoices";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Maintenance invoices</h2>
+    <span class="badge status-dark fs-6">Total: @Ui.Money(Model.Sum(m => m.Cost))</span>
+</div>
+<div class="card"><div class="table-responsive">
+<table class="table table-hover mb-0">
+    <thead class="table-brand"><tr><th>Invoice</th><th>Car</th><th>Type</th><th>Garage</th><th>Date</th><th>Amount</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var m in Model)
+    {
+        <tr>
+            <td>@m.InvoiceNumber</td><td>@m.Car.Name</td><td>@m.Type</td><td>@m.Garage</td>
+            <td>@m.StartDate.ToString("dd/MM/yyyy")</td><td>@Ui.Money(m.Cost)</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@m.Id">Open</a></td>
+        </tr>
+    }
+    @if (!Model.Any()) { <tr><td colspan="7" class="text-muted">No invoice recorded. Add an invoice number in a maintenance operation.</td></tr> }
+    </tbody>
+</table></div></div>

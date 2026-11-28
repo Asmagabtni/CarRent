@@ -1,0 +1,13 @@
+@model StaffVM
+@{
+    ViewData["Title"] = "Add employee";
+}
+<h2 class="mb-3">Add an employee</h2>
+<div class="card"><div class="card-body">
+    <form asp-action="Create" method="post">
+        <partial name="_Form" model="Model" />
+        <button class="btn btn-primary" type="submit">Save</button>
+        <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+    </form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
