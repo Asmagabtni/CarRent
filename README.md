@@ -87,11 +87,3 @@ Par défaut le projet utilise `EnsureCreated()` (simple). Pour des migrations EF
 | 3 – Employee | Customers, Reservations (Confirm/Reject), Rentals, Payments |
 | 4 – Fleet | Fleet, Maintenance, Deliveries, Expenses |
 
-## 9. Questions possibles à la soutenance
-- Différence entre **Authentication** et **Authorization** ? (`UseAuthentication` vs `[Authorize]`)
-- Pourquoi un **Service** plutôt que du code dans le Controller ? (séparation des responsabilités, réutilisation)
-- Relation 1-N (Category -> Cars) et 1-0..1 (Reservation -> Rental) : comment sont-elles configurées ? (`ApplicationDbContext.OnModelCreating`)
-- Pourquoi `DeleteBehavior.Restrict` ? (garder l'historique, éviter les « multiple cascade paths »)
-- À quoi sert `[ValidateAntiForgeryToken]` / `AutoValidateAntiforgeryToken` ? (protection CSRF)
-- Pourquoi une voiture ne redevient-elle pas Available après le retour ? (inspection obligatoire)
-- Rôle de `DbInitializer` ? (création de la base et données initiales)
